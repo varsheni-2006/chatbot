@@ -1,0 +1,477 @@
+<!-- templates/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manufacturing Equipment Maintenance Query Agent</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e6e6e6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 800px;
+            height: 600px;
+            background-color: #0f3460;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(90deg, #1a1a2e 0%, #16213e 100%);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #1f4068;
+        }
+
+        .chat-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-title h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .chat-icon {
+            width: 30px;
+            height: 30px;
+            background-color: #e94560;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .chat-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .control-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: none;
+            background-color: #1f4068;
+            color: #e6e6e6;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.3s;
+        }
+
+        .control-btn:hover {
+            background-color: #e94560;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            line-height: 1.4;
+            position: relative;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #e94560 0%, #c6364d 100%);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .bot-message {
+            align-self: flex-start;
+            background-color: #1f4068;
+            color: #e6e6e6;
+            border-bottom-left-radius: 5px;
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            margin-top: 5px;
+            text-align: right;
+        }
+
+        .chat-input-container {
+            padding: 15px 20px;
+            background-color: #1a1a2e;
+            border-top: 1px solid #1f4068;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 25px;
+            background-color: #1f4068;
+            color: #e6e6e6;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .chat-input::placeholder {
+            color: #8a8a8a;
+        }
+
+        .send-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(135deg, #e94560 0%, #c6364d 100%);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(233, 69, 96, 0.4);
+        }
+
+        .send-btn:active {
+            transform: translateY(0);
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 15px 20px;
+            background-color: #1a1a2e;
+            border-top: 1px solid #1f4068;
+        }
+
+        .suggestion {
+            padding: 8px 15px;
+            background-color: #1f4068;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .suggestion:hover {
+            background-color: #e94560;
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 20px;
+            background-color: #1f4068;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .welcome-message h2 {
+            margin-bottom: 10px;
+            color: #e94560;
+        }
+
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 12px 16px;
+            background-color: #1f4068;
+            border-radius: 18px;
+            border-bottom-left-radius: 5px;
+            align-self: flex-start;
+            width: fit-content;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #8a8a8a;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        .error-message {
+            align-self: flex-start;
+            background-color: #5a1a1a;
+            color: #ff6b6b;
+            border: 1px solid #ff6b6b;
+        }
+
+        /* Scrollbar styling */
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: #1a1a2e;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #e94560;
+            border-radius: 3px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: #c6364d;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .chat-container {
+                height: 100vh;
+                max-width: 100%;
+                border-radius: 0;
+            }
+            
+            .message {
+                max-width: 90%;
+            }
+            
+            .suggestions {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="chat-title">
+                <div class="chat-icon"></div>
+                <h1>Equipment Maintenance Assistant</h1>
+            </div>
+            <div class="chat-controls">
+                <button class="control-btn" id="minimize-btn">−</button>
+                <button class="control-btn" id="close-btn">×</button>
+            </div>
+        </div>
+        
+        <div class="chat-messages" id="chat-messages">
+            <div class="welcome-message">
+                <h2>Manufacturing Equipment Maintenance Query Agent</h2>
+                <p>Ask me about equipment manuals, troubleshooting guides, maintenance schedules, or procedures.</p>
+            </div>
+            <div class="message bot-message">
+                <div>Hello! I'm your equipment maintenance assistant. How can I help you today?</div>
+                <div class="message-time" id="initial-time"></div>
+            </div>
+        </div>
+        
+        <div class="suggestions">
+            <div class="suggestion" data-query="How do I troubleshoot a conveyor belt jam?">Conveyor belt jam</div>
+            <div class="suggestion" data-query="What is the maintenance schedule for hydraulic press?">Hydraulic press maintenance</div>
+            <div class="suggestion" data-query="How to calibrate CNC machine?">CNC machine calibration</div>
+            <div class="suggestion" data-query="Safety procedures for welding equipment">Welding safety</div>
+        </div>
+        
+        <div class="chat-input-container">
+            <input type="text" class="chat-input" id="user-input" placeholder="Type your equipment maintenance question...">
+            <button class="send-btn" id="send-btn">Send</button>
+        </div>
+    </div>
+
+    <script>
+        class Chatbot {
+            constructor() {
+                this.initializeElements();
+                this.attachEventListeners();
+                this.setInitialTime();
+            }
+
+            initializeElements() {
+                this.chatMessages = document.getElementById('chat-messages');
+                this.userInput = document.getElementById('user-input');
+                this.sendBtn = document.getElementById('send-btn');
+                this.suggestions = document.querySelectorAll('.suggestion');
+                this.minimizeBtn = document.getElementById('minimize-btn');
+                this.closeBtn = document.getElementById('close-btn');
+            }
+
+            attachEventListeners() {
+                this.sendBtn.addEventListener('click', () => this.sendMessage());
+                this.userInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.sendMessage();
+                });
+
+                this.suggestions.forEach(suggestion => {
+                    suggestion.addEventListener('click', () => {
+                        this.userInput.value = suggestion.getAttribute('data-query');
+                        this.sendMessage();
+                    });
+                });
+
+                this.minimizeBtn.addEventListener('click', () => this.minimizeChat());
+                this.closeBtn.addEventListener('click', () => this.closeChat());
+            }
+
+            setInitialTime() {
+                document.getElementById('initial-time').textContent = this.getCurrentTime();
+            }
+
+            async sendMessage() {
+                const message = this.userInput.value.trim();
+                if (message === '') return;
+
+                // Add user message to chat
+                this.addMessage(message, 'user');
+                this.userInput.value = '';
+                this.userInput.disabled = true;
+                this.sendBtn.disabled = true;
+
+                // Show typing indicator
+                this.showTypingIndicator();
+
+                try {
+                    // Send message to backend
+                    const response = await fetch('/send_message', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ message: message })
+                    });
+
+                    const data = await response.json();
+                    
+                    this.removeTypingIndicator();
+                    this.addMessage(data.response, 'bot');
+                    
+                } catch (error) {
+                    this.removeTypingIndicator();
+                    console.error('API Error:', error);
+                    
+                    const errorMessage = "Sorry, I'm having trouble connecting right now. Please try again shortly.";
+                    this.addMessage(errorMessage, 'bot');
+                    
+                } finally {
+                    this.userInput.disabled = false;
+                    this.sendBtn.disabled = false;
+                    this.userInput.focus();
+                }
+            }
+
+            addMessage(text, sender) {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('message');
+                messageDiv.classList.add(sender === 'user' ? 'user-message' : 'bot-message');
+                
+                if (sender === 'bot' && text.includes("Sorry, I'm having trouble")) {
+                    messageDiv.classList.add('error-message');
+                }
+
+                const messageContent = document.createElement('div');
+                // Convert line breaks to HTML and format lists
+                let formattedText = text.replace(/\n/g, '<br>');
+                formattedText = formattedText.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                formattedText = formattedText.replace(/\•/g, '•');
+                messageContent.innerHTML = formattedText;
+                
+                const messageTime = document.createElement('div');
+                messageTime.classList.add('message-time');
+                messageTime.textContent = this.getCurrentTime();
+
+                messageDiv.appendChild(messageContent);
+                messageDiv.appendChild(messageTime);
+
+                this.chatMessages.appendChild(messageDiv);
+                this.scrollToBottom();
+            }
+
+            showTypingIndicator() {
+                const typingDiv = document.createElement('div');
+                typingDiv.classList.add('typing-indicator');
+                typingDiv.id = 'typing-indicator';
+
+                for (let i = 0; i < 3; i++) {
+                    const dot = document.createElement('div');
+                    dot.classList.add('typing-dot');
+                    typingDiv.appendChild(dot);
+                }
+
+                this.chatMessages.appendChild(typingDiv);
+                this.scrollToBottom();
+            }
+
+            removeTypingIndicator() {
+                const typingIndicator = document.getElementById('typing-indicator');
+                if (typingIndicator) {
+                    typingIndicator.remove();
+                }
+            }
+
+            scrollToBottom() {
+                this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+            }
+
+            getCurrentTime() {
+                const now = new Date();
+                return `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            }
+
+            minimizeChat() {
+                alert('Minimize functionality would be implemented here');
+                // In a real implementation, you would toggle the chat window size
+            }
+
+            closeChat() {
+                if (confirm('Are you sure you want to close the chat?')) {
+                    document.body.innerHTML = '<div style="display:flex; justify-content:center; align-items:center; height:100vh; color:white; font-size:1.5rem;">Chat closed. Refresh page to restart.</div>';
+                }
+            }
+        }
+
+        // Initialize the chatbot when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new Chatbot();
+        });
+    </script>
+</body>
+</html>
